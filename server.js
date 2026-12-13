@@ -145,6 +145,11 @@ app.get("/enrolment/:lessonid", async function(request, response) {
     response.send({ lessonID: lessonID, enrolment: enrolment });
 });
 
+// anything else: 404 not found
+app.use(function(request, response) {
+    response.status(404).send("Sorry, that page does not exist.");
+});
+
 // start the server
 var port = process.env.PORT || 3000;
 app.listen(port, function() {
