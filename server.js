@@ -96,6 +96,35 @@ app.get("/search", async function(request, response) {
     response.send(results);
 });
 
+// TEACHERS: GET /teachers gives every teacher (first name, last name, lesson ids)
+app.get("/teachers", async function(request, response) {
+    let collection = await db.collection("teachers");
+    let results = await collection.find({}).toArray();
+    response.send(results);
+});
+
+// GET /teachers/:id/lessons : the lessons taught by one teacher
+app.get("/teachers/:id/lessons", async function(request, response) {
+    //find the teacher
+    let teachers = await db.collection("teachers");
+    let teacher = await teachers.findOne({ _id: new ObjectId(request.params.id) });
+    if (teacher === null) {
+        response.status(404).send("Sorry, that teacher does not exist.");
+        return;
+    }
+
+    // get every lesson and keep the ones whose id is in the teacher's list
+    let collection = await db.collection("lessons");
+    let lessons = await collection.find({}).toArray();
+    let results = [];
+    for (let i = 0; i < lessons.length; i++) {
+        if (teacher.lessonIDs.includes(lessons[i]._id.toString())) {
+            results.push(lessons[i]);
+        }
+    }
+    response.send(results);
+});
+
 // start the server
 var port = process.env.PORT || 3000;
 app.listen(port, function() {
