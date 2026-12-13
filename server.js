@@ -125,6 +125,26 @@ app.get("/teachers/:id/lessons", async function(request, response) {
     response.send(results);
 });
 
+// lessonid gives how many spaces of a lesson have been bought
+app.get("/enrolment/:lessonid", async function(request, response) {
+    let lessonID = request.params.lessonid;
+    let collection = await db.collection("orders");
+    let orders = await collection.find({}).toArray();
+
+    let enrolment = 0;
+    for (let i = 0; i < orders.length; i++) {
+        let orderLessons = orders[i].lessons;
+        if (orderLessons !== undefined) {     
+            for (let j = 0; j < orderLessons.length; j++) {
+                if (orderLessons[j].lessonID === lessonID) {
+                    enrolment = enrolment + orderLessons[j].spaces;
+                }
+            }
+        }
+    }
+    response.send({ lessonID: lessonID, enrolment: enrolment });
+});
+
 // start the server
 var port = process.env.PORT || 3000;
 app.listen(port, function() {
