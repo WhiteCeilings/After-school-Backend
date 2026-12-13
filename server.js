@@ -5,9 +5,16 @@ var express = require("express");
 var cors = require("cors");
 var path = require("path"); // builds folder paths, e.g. to the images folder
 
+// connect to MongoDB Atlas 
+const { MongoClient, ObjectId } = require("mongodb");
+const uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" +
+            process.env.MONGODB_PASSWORD + process.env.MONGODB_URL;
+const client = new MongoClient(uri);
+const db = client.db("afterschool");
+
 var app = express();
 
-// let the front end (on GitHub Pages) talk to this server
+// let the front end talk to this server
 app.use(cors());
 
 // read JSON sent in the body of POST and PUT requests
@@ -28,7 +35,19 @@ app.use("/images", function(request, response) {
     response.status(404).send("Sorry, the image " + request.url + " does not exist.");
 });
 
-// start the server (Render gives its own PORT, locally we use 3000)
+// GET / : shows that the server is running
+app.get("/", function(request, response) {
+    response.send("After School Club server is running. Try /lessons");
+});
+
+// GET /lessons : sends back every lesson
+app.get("/lessons", async function(request, response) {
+    let collection = await db.collection("lessons");
+    let results = await collection.find({}).toArray(); // {} means no filter, so get them all
+    response.send(results);
+});
+
+// start the server
 var port = process.env.PORT || 3000;
 app.listen(port, function() {
     console.log("App started on port " + port);
