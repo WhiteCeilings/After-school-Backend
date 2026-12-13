@@ -55,11 +55,21 @@ app.post("/orders", async function(request, response) {
     response.send(result);
 });
 
-// GET /orders : sends back every order (useful for checking in Postman)
+// GET /orders : sends back every order
 app.get("/orders", async function(request, response) {
     let collection = await db.collection("orders");
     let results = await collection.find({}).toArray();
     response.send(results);
+});
+
+// PUT /lessons/:id : changes any value of one lesson, e.g. { "spaces": 3 }
+app.put("/lessons/:id", async function(request, response) {
+    let collection = await db.collection("lessons");
+    const query = { _id: new ObjectId(request.params.id) }; // which lesson
+    const updates = { $set: request.body }; // what to change
+    let result = await collection.updateOne(query, updates);
+    console.log("Lesson updated: " + request.params.id);
+    response.send(result);
 });
 
 // start the server
