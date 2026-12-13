@@ -37,7 +37,7 @@ app.use("/images", function(request, response) {
 
 // GET / : shows that the server is running
 app.get("/", function(request, response) {
-    response.send("After School Club server is running. Try /lessons");
+    response.send("After Skool Club server is running. Try /lessons");
 });
 
 // GET /lessons : sends back every lesson
