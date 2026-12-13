@@ -72,6 +72,30 @@ app.put("/lessons/:id", async function(request, response) {
     response.send(result);
 });
 
+// SEARCH
+app.get("/search", async function(request, response) {
+    let searchText = request.query.q;
+    if (searchText === undefined) {
+        searchText = "";
+    }
+    searchText = searchText.toLowerCase();
+
+    let collection = await db.collection("lessons");
+    let lessons = await collection.find({}).toArray();
+
+    let results = [];
+    for (let i = 0; i < lessons.length; i++) {
+        let lesson = lessons[i];
+        if (lesson.subject.toLowerCase().includes(searchText) ||
+            lesson.location.toLowerCase().includes(searchText) ||
+            lesson.price.toString().includes(searchText) ||
+            lesson.spaces.toString().includes(searchText)) {
+            results.push(lesson);
+        }
+    }
+    response.send(results);
+});
+
 // start the server
 var port = process.env.PORT || 3000;
 app.listen(port, function() {
