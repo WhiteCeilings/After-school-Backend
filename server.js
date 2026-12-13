@@ -47,6 +47,21 @@ app.get("/lessons", async function(request, response) {
     response.send(results);
 });
 
+// POST /orders : saves a new order in the orders collection
+app.post("/orders", async function(request, response) {
+    let collection = await db.collection("orders");
+    let result = await collection.insertOne(request.body);
+    console.log("New order: " + JSON.stringify(request.body));
+    response.send(result);
+});
+
+// GET /orders : sends back every order (useful for checking in Postman)
+app.get("/orders", async function(request, response) {
+    let collection = await db.collection("orders");
+    let results = await collection.find({}).toArray();
+    response.send(results);
+});
+
 // start the server
 var port = process.env.PORT || 3000;
 app.listen(port, function() {
