@@ -11,9 +11,7 @@ const uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" +
 // create the connection to my database using that address
 const client = new MongoClient(uri);
 
-// =========================
 // THE 10 LESSONS
-// =========================
 // subject, location, price, spaces and image file name (the number at the end is its position in the list)
 const lessons = [
     { subject: "Maths",             location: "Acton",         price: 100, spaces: 5, image: "maths.jpg" },             // 0
@@ -28,16 +26,13 @@ const lessons = [
     { subject: "Geography",         location: "Wembley",       price: 110, spaces: 5, image: "geography.png" }          // 9
 ];
 
-// =========================
 // FILL THE DATABASE
-// =========================
 // the function that fills the database (async so it can wait for MongoDB)
 async function seed() {
     // try these steps; if anything fails, catch shows the error
     try {
         // connect to MongoDB Atlas and wait until it's done
         await client.connect();
-        // choose my "afterschool" database
         const db = client.db("afterschool");
 
         // empty the collections
@@ -47,8 +42,7 @@ async function seed() {
 
         // add the lessons; MongoDB gives each one a new _id
         const result = await db.collection("lessons").insertMany(lessons);
-        const ids = result.insertedIds; // the new _id of each lesson, in the same order as the list (0 = Maths, 1 = Further Maths...)
-
+        const ids = result.insertedIds;
         // add the teachers, each linked to the ids of the lessons they teach
         await db.collection("teachers").insertMany([
             { firstName: "Ahmed", lastName: "Ali",       lessonIDs: [ids[0].toString(), ids[1].toString(), ids[4].toString()] }, // Maths, Further Maths, Physics

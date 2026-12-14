@@ -20,13 +20,11 @@ app.use(cors());
 // read JSON sent in the body of POST and PUT requests
 app.use(express.json());
 
-// LOGGER: print every request that comes into the server
 app.use(function(request, response, next) {
     console.log("Incoming " + request.method + " request to " + request.url + " at " + new Date().toLocaleString());
     next(); // move on to the next middleware or route
 });
 
-// IMAGES: /images/maths.jpg sends back maths.jpg from the images folder
 var imagesPath = path.resolve(__dirname, "images");
 app.use("/images", express.static(imagesPath));
 
@@ -35,19 +33,16 @@ app.use("/images", function(request, response) {
     response.status(404).send("Sorry, the image " + request.url + " does not exist.");
 });
 
-// GET / : shows that the server is running
 app.get("/", function(request, response) {
     response.send("After Skool Club server is running. Try /lessons");
 });
 
-// GET /lessons : sends back every lesson
 app.get("/lessons", async function(request, response) {
     let collection = await db.collection("lessons");
     let results = await collection.find({}).toArray(); // {} means no filter, so get them all
     response.send(results);
 });
 
-// POST /orders : saves a new order in the orders collection
 app.post("/orders", async function(request, response) {
     let collection = await db.collection("orders");
     let result = await collection.insertOne(request.body);
@@ -55,14 +50,12 @@ app.post("/orders", async function(request, response) {
     response.send(result);
 });
 
-// GET /orders : sends back every order
 app.get("/orders", async function(request, response) {
     let collection = await db.collection("orders");
     let results = await collection.find({}).toArray();
     response.send(results);
 });
 
-// PUT /lessons/:id : changes any value of one lesson, e.g. { "spaces": 3 }
 app.put("/lessons/:id", async function(request, response) {
     let collection = await db.collection("lessons");
     const query = { _id: new ObjectId(request.params.id) }; // which lesson
@@ -72,7 +65,7 @@ app.put("/lessons/:id", async function(request, response) {
     response.send(result);
 });
 
-// SEARCH
+// search
 app.get("/search", async function(request, response) {
     let searchText = request.query.q;
     if (searchText === undefined) {
@@ -96,14 +89,12 @@ app.get("/search", async function(request, response) {
     response.send(results);
 });
 
-// TEACHERS: GET /teachers gives every teacher (first name, last name, lesson ids)
 app.get("/teachers", async function(request, response) {
     let collection = await db.collection("teachers");
     let results = await collection.find({}).toArray();
     response.send(results);
 });
 
-// GET /teachers/:id/lessons : the lessons taught by one teacher
 app.get("/teachers/:id/lessons", async function(request, response) {
     //find the teacher
     let teachers = await db.collection("teachers");
